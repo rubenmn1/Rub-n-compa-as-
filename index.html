@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi Registro Diario</title>
+    <link rel="manifest" href="data:application/json;base64,ewogICJuYW1lIjogIk1pIFJlZ2lzdHJvIERpYXJpbyIsCiAgInNob3J0X25hbWUiOiAiUmVnaXN0cm8iLAogICJkaXNwbGF5IjogInN0YW5kYWxvbmUiLAogICJzdGFydF91cmwiOiAiLyIsCiAgImJhY2tncm91bmRfY29sb3IiOiAiIzFFMUU0MSIsCiAgInRoZW1lX2NvbG9yIjogIiMzQjgyRjYiLAogICJpY29ucyI6IFsKICAgIHsKICAgICAgInNyYyI6ICJkYXRhOmltYWdlL3N2Zyt4bWw7YmFzZTY0LEwzTjJaejQ9IiwKICAgICAgInNpemVzIjogIjE5MngxOTIiLAogICAgICAidHlwZSI6ICJpbWFnZS9zdmcreG1sIgogICAgfQogIF0KfQ==">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 400px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 25px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            animation: slideUp 0.6s ease-out;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(30px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .nav-tabs {
+            display: flex;
+            background: #F1F5F9;
+            border-radius: 15px;
+            padding: 5px;
+            margin-bottom: 25px;
+        }
+
+        .nav-tab {
+            flex: 1;
+            padding: 12px;
+            text-align: center;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            color: #64748B;
+        }
+
+        .nav-tab.active {
+            background: linear-gradient(90deg, #4F46E5, #7C3AED);
+            color: white;
+            box-shadow: 0 2px 8px rgba(79, 70, 229, 0.3);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #2D3748;
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .date-display {
+            background: linear-gradient(90deg, #4F46E5, #7C3AED);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 15px;
+            font-size: 16px;
+            font-weight: 500;
+            margin-bottom: 25px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+            animation: fadeIn 0.4s ease-out forwards;
+            opacity: 0;
+        }
+
+        .form-group:nth-child(1) { animation-delay: 0.1s; }
+        .form-group:nth-child(2) { animation-delay: 0.2s; }
+        .form-group:nth-child(3) { animation-delay: 0.3s; }
+        .form-group:nth-child(4) { animation-delay: 0.4s; }
+
+        .form-label {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+            color: #374151;
+            font-weight: 600;
+            font-size: 16px;
+        }
+
+        .emoji {
+            font-size: 20px;
+            margin-right: 10px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 15px 20px;
+            border: 2px solid #E5E7EB;
+            border-radius: 15px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: #F9FAFB;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #4F46E5;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .slider-container {
+            position: relative;
+            margin: 15px 0;
+        }
+
+        .slider {
+            width: 100%;
+            height: 8px;
+            border-radius: 5px;
+            background: #E5E7EB;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            background: linear-gradient(90deg, #4F46E5, #7C3AED);
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(79, 70, 229, 0.3);
+            transition: transform 0.2s ease;
+        }
+
+        .slider::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+        }
+
+        .slider-value {
+            position: absolute;
+            right: 0;
+            top: -35px;
+            background: linear-gradient(90deg, #4F46E5, #7C3AED);
+            color: white;
+            padding: 5px 12px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .mood-selector {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .mood-option {
+            flex: 1;
+            padding: 15px 5px;
+            border: 2px solid #E5E7EB;
+            border-radius: 15px;
+            background: #F9FAFB;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            font-size: 24px;
+        }
+
+        .mood-option:hover {
+            transform: translateY(-3px);
+            border-color: #4F46E5;
+        }
+
+        .mood-option.selected {
+            border-color: #4F46E5;
+            background: linear-gradient(90deg, #4F46E5, #7C3AED);
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 5px 15px rgba(79, 70, 229, 0.3);
+        }
+
+        .submit-btn, .filter-btn, .export-btn {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(90deg, #4F46E5, #7C3AED);
+            color: white;
+            border: none;
+            border-radius: 15px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+            box-shadow: 0 4px 15px rgba(79, 70, 229, 0.3);
+        }
+
+        .export-btn {
+            background: linear-gradient(90deg, #10B981, #059669);
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+        }
+
+        .submit-btn:hover, .filter-btn:hover, .export-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(79, 70, 229, 0.4);
+        }
+
+        .submit-btn:active, .filter-btn:active, .export-btn:active {
+            transform: translateY(0);
+        }
+
+        .success-message {
+            background: linear-gradient(90deg, #10B981, #059669);
+            color: white;
+            padding: 15px;
+            border-radius: 15px;
+            text-align: center;
+            margin-top: 20px;
+            font-weight: 600;
+            animation: slideIn 0.4s ease-out;
+            display: none;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); }
+            to { transform: translateX(0); }
+        }
+
+        .filters-section {
+            background: #F8FAFC;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+        }
+
+        .filter-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .filter-input {
+            flex: 1;
+            padding: 12px 15px;
+            border: 2px solid #E5E7EB;
+            border-radius: 10px;
+            font-size: 14px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            animation: slideUp 0.4s ease-out;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            opacity: 0.9;
+        }
+
+        .record-item {
+            background: linear-gradient(90deg, #F8FAFC, #F1F5F9);
+            padding: 15px;
+            border-radius: 15px;
+            margin-bottom: 10px;
+            border-left: 4px solid #4F46E5;
+            animation: slideIn 0.4s ease-out;
+            position: relative;
+        }
+
+        .record-date {
+            font-weight: 600;
+            color: #4F46E5;
+            margin-bottom: 5px;
+        }
+
+        .record-data {
+            font-size: 14px;
+            color: #6B7280;
+        }
+
+        .delete-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #EF4444;
+            color: white;
+            border: none;
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .chart-container {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                margin: 10px;
+                padding: 20px;
+            }
+            
+            .mood-selector {
+                gap: 5px;
+            }
+            
+            .mood-option {
+                font-size: 20px;
+                padding: 12px 3px;
+            }
+
+            .filter-row {
+                flex-direction: column;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 Mi Registro Diario</h1>
+            <div class="nav-tabs">
+                <div class="nav-tab active" onclick="switchTab('registro')">📝 Registro</div>
+                <div class="nav-tab" onclick="switchTab('analytics')">📈 Analytics</div>
+            </div>
+        </div>
+
+        <!-- TAB: REGISTRO -->
+        <div id="registro" class="tab-content active">
+            <div class="date-display" id="currentDate"></div>
+            
+            <form id="dailyForm">
+                <div class="form-group">
+                    <label class="form-label">
+                        <span class="emoji">⚖️</span>
+                        Peso (kg)
+                    </label>
+                    <input type="number" class="form-input" id="weight" placeholder="Ej: 70.5" step="0.1">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">
+                        <span class="emoji">💧</span>
+                        Agua (vasos)
+                    </label>
+                    <div class="slider-container">
+                        <input type="range" class="slider" id="water" min="0" max="12" value="6">
+                        <div class="slider-value" id="waterValue">6</div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">
+                        <span class="emoji">😊</span>
+                        ¿Cómo te sientes hoy?
+                    </label>
+                    <div class="mood-selector">
+                        <div class="mood-option" data-mood="1">😢</div>
+                        <div class="mood-option" data-mood="2">😕</div>
+                        <div class="mood-option" data-mood="3">😐</div>
+                        <div class="mood-option" data-mood="4">😊</div>
+                        <div class="mood-option" data-mood="5">😍</div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">
+                        <span class="emoji">📝</span>
+                        Notas del día
+                    </label>
+                    <input type="text" class="form-input" id="notes" placeholder="¿Algo especial que quieras recordar?">
+                </div>
+
+                <button type="submit" class="submit-btn">
+                    💾 Guardar Registro
+                </button>
+            </form>
+
+            <div class="success-message" id="successMessage">
+                ✅ ¡Registro guardado correctamente!
+            </div>
+        </div>
+
+        <!-- TAB: ANALYTICS -->
+        <div id="analytics" class="tab-content">
+            <div class="filters-section">
+                <h3 style="margin-bottom: 15px; color: #374151;">🔍 Filtros de Búsqueda</h3>
+                
+                <div class="filter-row">
+                    <input type="date" class="filter-input" id="dateFrom" placeholder="Desde">
+                    <input type="date" class="filter-input" id="dateTo" placeholder="Hasta">
+                </div>
+                
+                <div class="filter-row">
+                    <select class="filter-input" id="moodFilter">
+                        <option value="">Todos los estados</option>
+                        <option value="1">😢 Muy triste</option>
+                        <option value="2">😕 Triste</option>
+                        <option value="3">😐 Neutral</option>
+                        <option value="4">😊 Feliz</option>
+                        <option value="5">😍 Muy feliz</option>
+                    </select>
+                </div>
+                
+                <div class="filter-row">
+                    <input type="number" class="filter-input" id="weightMin" placeholder="Peso mínimo" step="0.1">
+                    <input type="number" class="filter-input" id="weightMax" placeholder="Peso máximo" step="0.1">
+                </div>
+                
+                <button class="filter-btn" onclick="applyFilters()">🔍 Aplicar Filtros</button>
+                <button class="export-btn" onclick="exportData()">📤 Exportar Datos</button>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-value" id="totalRecords">0</div>
+                    <div class="stat-label">Total Registros</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="avgMood">0</div>
+                    <div class="stat-label">Humor Promedio</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="avgWeight">0</div>
+                    <div class="stat-label">Peso Promedio</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="avgWater">0</div>
+                    <div class="stat-label">Agua Promedio</div>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <canvas id="weightChart" width="400" height="200"></canvas>
+            </div>
+
+            <div id="filteredRecords"></div>
+        </div>
+    </div>
+
+    <script>
+        // Variables globales
+        let selectedMood = null;
+        let records = JSON.parse(localStorage.getItem('dailyRecords') || '[]');
+        let filteredRecords = [...records];
+
+        // Inicializar la aplicación
+        document.addEventListener('DOMContentLoaded', function() {
+            updateCurrentDate();
+            setupEventListeners();
+            updateStats();
+            displayFilteredRecords();
+            drawWeightChart();
+        });
+
+        function switchTab(tabName) {
+            // Cambiar tabs
+            document.querySelectorAll('.nav-tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById(tabName).classList.add('active');
+            
+            if (tabName === 'analytics') {
+                updateStats();
+                displayFilteredRecords();
+                setTimeout(() => drawWeightChart(), 100);
+            }
+        }
+
+        function updateCurrentDate() {
+            const now = new Date();
+            const options = { 
+                weekday: 'long', 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric' 
+            };
+            document.getElementById('currentDate').textContent = 
+                now.toLocaleDateString('es-ES', options);
+        }
+
+        function setupEventListeners() {
+            // Slider de agua
+            const waterSlider = document.getElementById('water');
+            const waterValue = document.getElementById('waterValue');
+            
+            waterSlider.addEventListener('input', function() {
+                waterValue.textContent = this.value;
+            });
+
+            // Selector de humor
+            document.querySelectorAll('.mood-option').forEach(option => {
+                option.addEventListener('click', function() {
+                    document.querySelectorAll('.mood-option').forEach(o => 
+                        o.classList.remove('selected'));
+                    this.classList.add('selected');
+                    selectedMood = parseInt(this.dataset.mood);
+                });
+            });
+
+            // Formulario
+            document.getElementById('dailyForm').addEventListener('submit', handleSubmit);
+        }
+
+        function handleSubmit(e) {
+            e.preventDefault();
+            
+            const weight = document.getElementById('weight').value;
+            const water = document.getElementById('water').value;
+            const notes = document.getElementById('notes').value;
+            
+            if (!weight || !selectedMood) {
+                alert('⚠️ Por favor completa al menos el peso y tu estado de ánimo');
+                return;
+            }
+
+            const record = {
+                id: Date.now(),
+                date: new Date().toISOString().split('T')[0],
+                weight: parseFloat(weight),
+                water: parseInt(water),
+                mood: selectedMood,
+                notes: notes,
+                timestamp: new Date().toLocaleString('es-ES')
+            };
+
+            records.unshift(record);
+            localStorage.setItem('dailyRecords', JSON.stringify(records));
+            
+            showSuccessMessage();
+            resetForm();
+            updateStats();
+            filteredRecords = [...records];
+            displayFilteredRecords();
+        }
+
+        function showSuccessMessage() {
+            const successMsg = document.getElementById('successMessage');
+            successMsg.style.display = 'block';
+            setTimeout(() => {
+                successMsg.style.display = 'none';
+            }, 3000);
+        }
+
+        function resetForm() {
+            document.getElementById('dailyForm').reset();
+            document.getElementById('waterValue').textContent = '6';
+            document.querySelectorAll('.mood-option').forEach(o => 
+                o.classList.remove('selected'));
+            selectedMood = null;
+        }
+
+        function applyFilters() {
+            const dateFrom = document.getElementById('dateFrom').value;
+            const dateTo = document.getElementById('dateTo').value;
+            const moodFilter = document.getElementById('moodFilter').value;
+            const weightMin = parseFloat(document.getElementById('weightMin').value);
+            const weightMax = parseFloat(document.getElementById('weightMax').value);
+
+            filteredRecords = records.filter(record => {
+                // Filtro por fecha
+                if (dateFrom && record.date < dateFrom) return false;
+                if (dateTo && record.date > dateTo) return false;
+                
+                // Filtro por humor
+                if (moodFilter && record.mood !== parseInt(moodFilter)) return false;
+                
+                // Filtro por peso
+                if (!isNaN(weightMin) && record.weight < weightMin) return false;
+                if (!isNaN(weightMax) && record.weight > weightMax) return false;
+                
+                return true;
+            });
+
+            updateStats();
+            displayFilteredRecords();
+            drawWeightChart();
+        }
+
+        function updateStats() {
+            const total = filteredRecords.length;
+            const avgMood = total > 0 ? (filteredRecords.reduce((sum, r) => sum + r.mood, 0) / total).toFixed(1) : 0;
+            const avgWeight = total > 0 ? (filteredRecords.reduce((sum, r) => sum + r.weight, 0) / total).toFixed(1) : 0;
+            const avgWater = total > 0 ? Math.round(filteredRecords.reduce((sum, r) => sum + r.water, 0) / total) : 0;
+
+            document.getElementById('totalRecords').textContent = total;
+            document.getElementById('avgMood').textContent = avgMood;
+            document.getElementById('avgWeight').textContent = avgWeight + 'kg';
+            document.getElementById('avgWater').textContent = avgWater;
+        }
+
+        function displayFilteredRecords() {
+            const container = document.getElementById('filteredRecords');
+            
+            if (filteredRecords.length === 0) {
+                container.innerHTML = '<p style="text-align: center; color: #6B7280; padding: 20px;">No se encontraron registros con estos filtros.</p>';
+                return;
+            }
+
+            container.innerHTML = filteredRecords.map(record => {
+                const moodEmojis = ['', '😢', '😕', '😐', '😊', '😍'];
+                return `
+                    <div class="record-item">
+                        <button class="delete-btn" onclick="deleteRecord(${record.id})">×</button>
+                        <div class="record-date">${new Date(record.date).toLocaleDateString('es-ES')}</div>
+                        <div class="record-data">
+                            ⚖️ ${record.weight}kg | 💧 ${record.water} vasos | ${moodEmojis[record.mood]}
+                            ${record.notes ? `<br>📝 ${record.notes}` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function deleteRecord(id) {
+            if (confirm('¿Estás seguro de eliminar este registro?')) {
+                records = records.filter(r => r.id !== id);
+                localStorage.setItem('dailyRecords', JSON.stringify(records));
+                filteredRecords = filteredRecords.filter(r => r.id !== id);
+                updateStats();
+                displayFilteredRecords();
+                drawWeightChart();
+            }
+        }
+
+        function exportData() {
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(filteredRecords, null, 2));
+            const downloadAnchorNode = document.createElement('a');
+            downloadAnchorNode.setAttribute("href", dataStr);
+            downloadAnchorNode.setAttribute("download", "mis_registros_" + new Date().toISOString().split('T')[0] + ".json");
+            document.body.appendChild(downloadAnchorNode);
+            downloadAnchorNode.click();
+            downloadAnchorNode.remove();
+        }
+
+        function drawWeightChart() {
+            const canvas = document.getElementById('weightChart');
+            const ctx = canvas.getContext('2d');
+            
+            // Limpiar canvas
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            if (filteredRecords.length === 0) return;
+            
+            // Ordenar por fecha
+            const sortedRecords = [...filteredRecords].sort((a, b) => new Date(a.date) - new Date(b.date));
+            const weights = sortedRecords.map(r => r.weight);
+            const dates = sortedRecords.map(r => new Date(r.date).toLocaleDateString('es-ES', {month: 'short', day: 'numeric'}));
+            
+            if (weights.length === 0) return;
+            
+            const padding = 40;
+            const chartWidth = canvas.width - 2 * padding;
+            const chartHeight = canvas.height - 2 * padding;
+            
+            const minWeight = Math.min(...weights) - 1;
+            const maxWeight = Math.max(...weights) + 1;
+            const weightRange = maxWeight - minWeight;
+            
+            // Dibujar ejes
+            ctx.strokeStyle = '#E5E7EB';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(padding, padding);
+            ctx.lineTo(padding, padding + chartHeight);
+            ctx.lineTo(padding + chartWidth, padding + chartHeight);
+            ctx.stroke();
+            
+            // Dibujar línea del peso
+            ctx.strokeStyle = '#4F46E5';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            
+            weights.forEach((weight, index) => {
+                const x = padding + (index / (weights.length - 1)) * chartWidth;
+                const y = padding + chartHeight - ((weight - minWeight) / weightRange) * chartHeight;
+                
+                if (index === 0) {
+                    ctx.moveTo(x, y);
+                } else {
+                    ctx.lineTo(x, y);
+                }
+            });
+            ctx.stroke();
+            
+            // Dibujar puntos
+            ctx.fillStyle = '#7C3AED';
+            weights.forEach((weight, index) => {
+                const x = padding + (index / (weights.length - 1)) * chartWidth;
+                const y = padding + chartHeight - ((weight - minWeight) / weightRange) * chartHeight;
+                
+                ctx.beginPath();
+                ctx.arc(x, y, 4, 0, 2 * Math.PI);
+                ctx.fill();
+            });
+            
+            // Etiquetas del eje Y
+            ctx.fillStyle = '#6B7280';
+            ctx.font = '12px sans-serif';
+            ctx.textAlign = 'right';
+            
+            for (let i = 0; i <= 4; i++) {
+                const weight = minWeight + (weightRange * i / 4);
+                const y = padding + chartHeight - (i / 4) * chartHeight;
+                ctx.fillText(weight.toFixed(1) + 'kg', padding - 10
